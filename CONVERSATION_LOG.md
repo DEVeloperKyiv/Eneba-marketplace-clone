@@ -27,3 +27,9 @@
 3. Updated `server.ts` to disable Vite HMR/WebSocket/watcher (`hmr: false`, `ws: false`, `watch: null`) and serve a WebSocket-free `/@vite/client` module exporting `updateStyle`, `removeStyle`, `createHotContext`, `injectQuery`, and `ErrorOverlay` before `vite.middlewares`.
 4. Re-verified build, lint, and live `/@vite/client` response.
 
+## Entry 4 — Vercel Deployment ERESOLVE Fix (2026-12-26T05:44:26-08:00)
+
+1. Reported Vercel failure: `npm install` exited with `ERESOLVE` because root `devDependencies.esbuild` pinned `^0.25.0` (`0.25.12`) while `vite@8.4.6` declares `peerOptional esbuild@"^0.27.0 || ^0.28.0"` and `tsx@4.23.16` depends on `esbuild@~0.28.0` (`0.28.2`).
+2. Updated `package.json` `devDependencies.esbuild` from `^0.25.0` to `^0.28.0`.
+3. Checked remaining peer dependency ranges (`vite`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `lucide-react`, `react-dom`, `@types/node`); no additional conflicts found.
+4. Re-installed dependencies, ran `npm` resolution verification, and executed `compile_applet` and `lint_applet`.
