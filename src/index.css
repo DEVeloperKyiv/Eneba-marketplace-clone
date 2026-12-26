@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-eneba-purple: #4618ac;
+  --color-eneba-purple-mid: #341187;
+  --color-eneba-purple-dark: #1f0a4d;
+  --color-eneba-purple-deep: #140732;
+  --color-eneba-surface: #27105c;
+  --color-eneba-surface-hover: #321673;
+  --color-eneba-border: #3d2180;
+  --color-eneba-yellow: #fad318;
+  --color-eneba-yellow-hover: #ffe047;
+  --color-eneba-mint: #63e3b4;
+  --color-eneba-text: #ffffff;
+  --color-eneba-muted: #c2b8e0;
+
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #140732;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #4618ac 0px, #2b0f6e 220px, #1b0944 540px, #140732 100%);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

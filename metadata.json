@@ -1,0 +1,6 @@
+{
+  "name": "Eneba Marketplace",
+  "description": "Digital game keys, gift cards, and top-up marketplace with modular backend services and full purchase-to-key fulfillment flow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
