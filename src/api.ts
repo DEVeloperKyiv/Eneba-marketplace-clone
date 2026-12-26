@@ -43,11 +43,12 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const response = await fetch(path, { ...init, headers });
   const text = await response.text();
+  const contentType = (response.headers.get('content-type') || 'unknown').split(';')[0].trim() || 'unknown';
   let parsed: Record<string, unknown> = {};
   try {
     parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
   } catch {
-    throw new Error('Unexpected response format from server.');
+    throw new Error(`Server returned non-JSON response (${response.status}, ${contentType})`);
   }
 
   if (!response.ok) {

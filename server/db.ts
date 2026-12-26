@@ -3,7 +3,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const isVercel = Boolean(process.env.VERCEL);
+const DATA_DIR = isVercel ? '/tmp' : path.resolve(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'marketplace.sqlite');
 
 let dbInstance: DatabaseSync | null = null;
@@ -43,11 +44,26 @@ export function generateLicenseKey(): string {
 }
 
 export function getDb(): DatabaseSync {
-  if (dbInstance) return dbInstance;
+  if (dbInstance && (!isVercel || fs.existsSync(DB_PATH))) {
+    return dbInstance;
+  }
+
+  if (dbInstance) {
+    try {
+      dbInstance.close();
+    } catch {
+      // Ignore close error if file was already removed on ephemeral /tmp
+    }
+    dbInstance = null;
+  }
 
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
-  db.exec('PRAGMA journal_mode = WAL;');
+  try {
+    db.exec('PRAGMA journal_mode = WAL;');
+  } catch {
+    // Fall back to default journal mode if filesystem disallows WAL
+  }
   db.exec('PRAGMA foreign_keys = ON;');
 
   initSchema(db);

@@ -33,3 +33,14 @@
 2. Updated `package.json` `devDependencies.esbuild` from `^0.25.0` to `^0.28.0`.
 3. Checked remaining peer dependency ranges (`vite`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `lucide-react`, `react-dom`, `@types/node`); no additional conflicts found.
 4. Re-installed dependencies, ran `npm` resolution verification, and executed `compile_applet` and `lint_applet`.
+
+## Entry 5 — Vercel Serverless API Fix (2026-12-26T06:09:51-08:00)
+
+1. Reported production issue: deployed Vite static build lacked a backend, so `/api/*` requests returned HTML and failed with `"Unexpected response format from server."`.
+2. Extracted all `/api/*` Express routes into exported `createApp()` in `server/app.ts`; kept `server.ts` as local entry attaching Vite middleware/static serving and `app.listen()`.
+3. Added `api/index.ts` exporting `createApp()` default instance for Vercel serverless execution without `app.listen()` or Vite middleware.
+4. Added `vercel.json` routing `/api/(.*)` to `/api` and non-API paths to `/index.html`, building with `vite build` to `dist`.
+5. Updated `server/db.ts` to store and re-seed `/tmp/marketplace.sqlite` when `process.env.VERCEL` is set, keeping `data/marketplace.sqlite` locally; added `"engines": { "node": ">=22.5.0" }` to `package.json`.
+6. Updated `src/api.ts` non-JSON error message to include HTTP status and content-type (`Server returned non-JSON response (status, content-type)`).
+7. Updated `src/components/SearchView.tsx` Retry button to remain visible, disabled, and labeled `"Retrying…"` during retry attempts.
+

@@ -23,6 +23,7 @@ export function SearchView({
   const [total, setTotal] = useState(0);
   const [facets, setFacets] = useState<SearchFacets>({ platforms: [], regions: [], categories: [] });
   const [loading, setLoading] = useState(true);
+  const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const params = new URLSearchParams(queryString);
@@ -34,18 +35,24 @@ export function SearchView({
   const dealsOnly = params.get('deals') === '1';
   const sort = params.get('sort') || 'best_selling';
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (isRetry = false) => {
+    if (isRetry) {
+      setRetrying(true);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await fetchSearch(new URLSearchParams(queryString));
       setItems(res.items);
       setTotal(res.total);
       setFacets(res.facets);
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search request failed.');
     } finally {
       setLoading(false);
+      setRetrying(false);
     }
   }, [queryString]);
 
@@ -198,7 +205,7 @@ export function SearchView({
         </aside>
 
         <div>
-          {loading ? (
+          {loading && !retrying ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="h-[320px] animate-pulse rounded-lg border border-[#3d2180] bg-[#1f0a4d]" />
@@ -209,10 +216,11 @@ export function SearchView({
               <p className="text-sm text-[#c2b8e0]">{error}</p>
               <button
                 type="button"
-                onClick={() => void load()}
-                className="mt-4 rounded-md bg-[#fad318] px-4 py-2 text-xs font-bold text-[#140732]"
+                disabled={loading || retrying}
+                onClick={() => void load(true)}
+                className="mt-4 rounded-md bg-[#fad318] px-4 py-2 text-xs font-bold text-[#140732] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Retry search
+                {retrying ? 'Retrying…' : 'Retry search'}
               </button>
             </div>
           ) : items.length === 0 ? (
